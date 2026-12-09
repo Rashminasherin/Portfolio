@@ -4,7 +4,7 @@ export interface Card {
   g?: [string, string]; b: string[]; t: string[]; flow?: string[]; items?: any;
 }
 export const EMAIL = "rashminasherin03@gmail.com";
-export const GITHUB = "https://github.com/rashmiR3";
+export const GITHUB = "https://github.com/Rashminasherin";
 
 export const CARDS: Card[]=[
 {id:"hsb",kind:"project",feat:1,badge:"New",date:"9 Dec 2026",k:"Project",n:"Happy Smart Bazaar 3D Store",s:"Walk-through virtual supermarket",status:"In development",g:["#ffe3b8","#ffb84d"],
