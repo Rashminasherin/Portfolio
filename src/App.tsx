@@ -8,6 +8,7 @@ import { About, Contact, Experience, Hero, Latest, Marquee, Skills } from "./com
 import { Showcase } from "./components/Showcase";
 import { Lab } from "./components/Lab";
 import { Dialog, Palette } from "./components/Overlays";
+import { Chatbot } from "./components/Chatbot";
 
 export default function App() {
   const canvas = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLDivElement>(null);
@@ -54,6 +55,6 @@ export default function App() {
     <main id="story">
       <Hero /><Marquee /><Showcase /><Latest /><About /><Experience /><Lab /><Skills /><Contact />
     </main>
-    <Dialog /><Palette />
+    <Dialog /><Palette /><Chatbot />
   </>);
 }
