@@ -59,4 +59,4 @@ export const PRESETS=["Ring","Carousel","Grid","Roll","Field","Trails"];
 export const DISTS=["Off","Flare","Prism","Bend"];
 export const SEC_IDS=["home","showcase","latest","about","experience","lab","skills","contact"];
 export const SEC_NAMES=["Home","Showcase","Latest","About","Experience","Lab","Skills","Contact"];
-export const SEC_CFG: {p:number;x?:number;y:number;s:number}[]=[{p:0,y:-2.6,s:1.2},{p:-1,x:1.3,y:.1,s:.8},{p:1,y:-2.4,s:.85},{p:4,y:0,s:1},{p:5,x:4.6,y:0,s:.95},{p:3,y:0,s:.95},{p:2,y:0,s:.9},{p:0,y:-1.0,s:.9}];
+export const SEC_CFG: {p:number;x?:number;y:number;s:number}[]=[{p:0,y:-2.6,s:1.2},{p:1,y:0,s:.9},{p:1,y:-2.4,s:.85},{p:4,y:0,s:1},{p:5,x:4.6,y:0,s:.95},{p:3,y:0,s:.95},{p:2,y:0,s:.9},{p:0,y:-1.0,s:.9}];

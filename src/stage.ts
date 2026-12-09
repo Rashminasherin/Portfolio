@@ -108,18 +108,14 @@ export function createStage(canvas: HTMLCanvasElement, reduce: boolean): Stage |
   };
   addEventListener("resize", resize); resize();
 
-  const secEl = document.getElementById("showcase");
-  const t0 = performance.now(); let last = t0, curX = 0, curY = 0, curS = 1, vel = 0, lastY = scrollY, raf = 0;
+    const t0 = performance.now(); let last = t0, curX = 0, curY = 0, curS = 1, vel = 0, lastY = scrollY, raf = 0;
   const wrapA = (a: number) => a - 6.2832 * Math.floor((a + 3.1416) / 6.2832);
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const time = (now - t0) / 1000, k = reduce ? 1 : 1 - Math.pow(0.0009, dt);
     const dy = scrollY - lastY; lastY = scrollY; vel += (Math.min(Math.abs(dy) / 60, 1) - vel) * 0.1;
-    const curSec = S.curSec, cfg = SEC_CFG[curSec]; let pr = cfg.p;
-    if (curSec === 1 && secEl) {
-      const r = secEl.getBoundingClientRect(), pp = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-      pr = S.manual ? S.preset : Math.floor(pp * PRESETS.length);
-    } else if (pr < 0) pr = S.preset;
+    const curSec = S.curSec, cfg = SEC_CFG[curSec]; let pr = curSec === 0 ? S.heroPreset : cfg.p;
+    if (S.manual || pr < 0) pr = S.preset;
     if (pr !== S.shown) { S.kick = Math.max(S.kick, 0.035); A.setShown(pr); }
     const vis = visibleIds(), n = Math.max(1, vis.length);
     if (!reduce) {
@@ -137,7 +133,7 @@ export function createStage(canvas: HTMLCanvasElement, reduce: boolean): Stage |
       const t = shown ? layout(pr, slot, n, spin, time, ptr) : { x: m.position.x, y: m.position.y, z: m.position.z - 1, rx: m.rotation.x, ry: m.rotation.y, rz: m.rotation.z, s: 0 };
       let ik = reduce || !intro ? (intro ? 1 : 0) : Math.min(1, Math.max(0, ((now - intro) / 1000 - i * 0.05) / 0.9)); ik = 1 - Math.pow(1 - ik, 3);
       u.hov += ((i === hoverI ? 1 : 0) - u.hov) * 0.15;
-      const c = CARDS[i], dimT = S.skill && (c.t || []).indexOf(S.skill) < 0 ? 0.85 : 0; u.dim += (dimT - u.dim) * 0.1;
+      const c = CARDS[i], dimT = (S.skill && !(c.t || []).includes(S.skill)) || (curSec === 1 && S.focus != null && i !== S.focus) ? 0.85 : 0; u.dim += (dimT - u.dim) * 0.1;
       const sc = t.s * ik * (1 + u.hov * 0.06) * (S.skill && !dimT ? 1.06 : 1);
       m.position.x += (t.x - m.position.x) * k; m.position.y += (t.y - m.position.y) * k; m.position.z += (t.z + u.hov * 0.4 - m.position.z) * k;
       m.rotation.x += wrapA(t.rx - m.rotation.x) * k; m.rotation.y += wrapA(t.ry - m.rotation.y) * k; m.rotation.z += wrapA(t.rz - m.rotation.z) * k;

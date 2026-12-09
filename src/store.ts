@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { CARDS, FILTERS, SEC_IDS } from "./data";
+import { CARDS, FILTERS, PRESETS, SEC_IDS } from "./data";
 
 /** One small mutable store. The WebGL loop reads it every frame; React re-renders through useStore(). */
 export const S = {
   preset: 0, manual: false, dist: 0, amt: 0.7, auto: false, filter: 0,
   order: CARDS.map((_, i) => i), skill: null as string | null,
   flash: [] as number[], kick: 0, spinKick: 0,
-  curSec: 0, shown: -1, introStart: 0, hover: -1,
+  curSec: 0, shown: -1, heroPreset: 0, focus: null as number | null, introStart: 0, hover: -1,
   dialog: null as number | null, palette: false, toast: "",
 };
 
@@ -23,15 +23,9 @@ let toastTimer: number;
 export const A = {
   toast(msg: string) { S.toast = msg; emit(); clearTimeout(toastTimer); toastTimer = window.setTimeout(() => { S.toast = ""; emit(); }, 2200); },
   setFilter(i: number) { S.filter = i; S.kick = 0.06; A.toast("Showing: " + FILTERS[i][0]); },
-  setPreset(i: number) { S.manual = true; S.preset = i; S.kick = 0.05; emit(); },
-  setDist(i: number) { S.dist = i; emit(); },
-  setAmt(v: number) { S.amt = v; emit(); },
-  toggleAuto() { S.auto = !S.auto; A.toast(S.auto ? "Auto spin on" : "Auto spin off"); },
-  shuffle() {
-    const o = S.order.slice();
-    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-    S.order = o; S.kick = 0.08; A.toast("Deck shuffled");
-  },
+  setPreset(i: number) { S.manual = true; S.preset = i; S.kick = 0.05; A.toast("Layout: " + PRESETS[i]); },
+  setHeroPreset(i: number) { S.heroPreset = i; S.kick = 0.06; A.toast("Stage: " + PRESETS[i]); },
+  setFocus(i: number | null) { if (S.focus !== i) { S.focus = i; emit(); } },
   setSkill(t: string | null) { S.skill = t; emit(); },
   openCard(i: number) { S.dialog = (i + CARDS.length) % CARDS.length; emit(); },
   setPalette(v: boolean) { S.palette = v; emit(); },

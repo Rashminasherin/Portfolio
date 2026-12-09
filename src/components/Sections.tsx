@@ -1,17 +1,46 @@
-import { Fragment, useState } from "react";
-import { CARDS, LATEST, EMAIL, GITHUB, SKILLS } from "../data";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { CARDS, LATEST, EMAIL, GITHUB, PRESETS, SKILLS } from "../data";
 import { A, useStore } from "../store";
-import { Counter, Mag, Sec, copyEmail } from "../hooks";
+import { Counter, Mag, Sec, copyEmail, reduceMotion } from "../hooks";
 
 const idx = (id: string) => CARDS.findIndex((c) => c.id === id);
 
+const ROT = ["Shopify", "Amazon", "eBay", "Magento", "OdooPIM"];
 export function Hero() {
+  const s = useStore();
+  const [wi, setWi] = useState(0);
+  const hin = useRef<HTMLDivElement>(null);
+  useEffect(() => { const t = setInterval(() => setWi((w) => (w + 1) % ROT.length), 2200); return () => clearInterval(t); }, []);
+  useEffect(() => { // cursor glow, letters that lean toward the pointer, and a soft parallax fade on scroll
+    if (reduceMotion) return;
+    const home = document.getElementById("home")!, el = hin.current!, letters = [...el.querySelectorAll<HTMLElement>("#h1 span span")];
+    let px = -999, py = -999, need = false, raf = 0;
+    const mv = (e: PointerEvent) => { px = e.clientX; py = e.clientY; need = true; };
+    if (matchMedia("(pointer:fine)").matches) addEventListener("pointermove", mv, { passive: true });
+    const tick = () => {
+      const y = scrollY, h = innerHeight;
+      if (y < h) {
+        el.style.transform = `translateY(${(y * 0.25).toFixed(1)}px)`; el.style.opacity = (1 - Math.min(1, y / (h * 0.8)) * 0.85).toFixed(3);
+        if (need) {
+          need = false; const r = home.getBoundingClientRect(), hr = el.getBoundingClientRect();
+          home.style.setProperty("--mx", px - r.left + "px"); home.style.setProperty("--my", py - r.top + "px"); home.classList.add("lit");
+          letters.forEach((l) => {
+            const dx = px - (hr.left + l.offsetLeft + l.offsetWidth / 2), dy = py - (hr.top + l.offsetTop + l.offsetHeight / 2), f = Math.max(0, 1 - Math.hypot(dx, dy) / 230);
+            l.style.translate = f ? `${(-dx * 0.07 * f).toFixed(1)}px ${(-f * 24).toFixed(1)}px` : ""; l.style.scale = f ? (1 + f * 0.1).toFixed(3) : ""; l.style.color = f > 0.6 ? "var(--accent)" : "";
+          });
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick(); return () => { removeEventListener("pointermove", mv); cancelAnimationFrame(raf); };
+  }, []);
   const words = "Rashmina Sherin M".split(" ");
   return (
-    <Sec id="home" className="c" style={{ alignItems: "flex-start", paddingTop: "max(14vh,110px)" }}>
-      <div style={{ pointerEvents: "none", maxWidth: 1100 }}>
+    <Sec id="home" className="c" style={{ alignItems: "flex-start", paddingTop: "max(14vh,110px)", position: "relative", overflow: "hidden" }}>
+      <div id="hglow" aria-hidden="true" />
+      <div id="hin" ref={hin} style={{ pointerEvents: "none", maxWidth: 1100, position: "relative" }}>
         <p className="eyebrow rv">Navabrind IT Solutions &middot; Jul 2025 to now</p>
-        <h1 aria-label="Rashmina Sherin M">
+        <h1 id="h1" aria-label="Rashmina Sherin M">
           {words.map((w, wi) => (
             <Fragment key={wi}>
               <span aria-hidden="true" style={{ whiteSpace: "nowrap" }}>
@@ -21,11 +50,13 @@ export function Hero() {
           ))}
         </h1>
         <p className="lead rv" style={{ margin: "18px auto 0" }}>Junior Odoo developer. I make product data move between systems.</p>
+        <p className="rot" aria-live="off">Connecting Odoo to <b key={wi} className="flip">{ROT[wi]}</b></p>
         <div className="btns" style={{ justifyContent: "center", pointerEvents: "auto" }}>
           <Mag as="a" className="pri" href="#showcase">Explore the deck</Mag>
           <Mag onClick={() => A.setPalette(true)}>Command palette</Mag>
           <Mag onClick={copyEmail}>Copy email</Mag>
         </div>
+        <div className="hlay"><span>Stage</span>{PRESETS.map((n, i) => <button key={n} type="button" className={"fl" + (s.heroPreset === i ? " on" : "")} onClick={() => A.setHeroPreset(i)}>{n}</button>)}</div><br />
         <div className="cue">Scroll to shuffle the cards <i /></div>
       </div>
     </Sec>
@@ -33,9 +64,23 @@ export function Hero() {
 }
 
 const WORDS = ["OdooPIM", "Odoo 19", "Shopify", "Amazon SP-API", "eBay", "Magento", "Python", "OWL", "GraphQL", "Data imports", "AI enrichment", "3D web"];
+const FACTS = ["4 channel connectors", "4,900 products per import", "161 columns", "39 translation files", "Odoo 17 to 19 migration", "Kumbakonam, Tamil Nadu", "Open to Odoo roles"];
+const row = (xs: string[], n: number, alt: boolean) =>
+  Array.from({ length: n }, (_, k) => xs.map((x, i) => <span key={k + "-" + i}>{x}<em>{alt ? "/" : i % 2 ? "/" : "\u2022"}</em></span>));
 export function Marquee() {
-  const row = WORDS.map((x, i) => <span key={i}>{x}<em>{i % 2 ? "/" : "•"}</em></span>);
-  return <div className="marq" aria-hidden="true"><div>{row}{row}</div></div>;
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => { // the band leans with scroll speed
+    if (reduceMotion) return;
+    let ly = scrollY, sk = 0, raf = 0;
+    const t = () => { const d = scrollY - ly; ly = scrollY; sk += (Math.max(-10, Math.min(10, d * 0.3)) - sk) * 0.12; el.current?.style.setProperty("--sk", sk.toFixed(2) + "deg"); raf = requestAnimationFrame(t); };
+    t(); return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <div className="marq" ref={el} aria-hidden="true">
+      <div className="mrow"><div>{row(WORDS, 2, false)}</div></div>
+      <div className="mrow rev"><div>{row(FACTS, 4, true)}</div></div>
+    </div>
+  );
 }
 
 export function Latest() {
@@ -134,7 +179,7 @@ export function Contact() {
     <Sec id="contact" className="c">
       <div style={{ pointerEvents: "none", maxWidth: 980 }}>
         <p className="eyebrow">07 Contact</p>
-        <h2 style={{ fontSize: "clamp(40px,7.5vw,104px)" }}>Put your catalogue in. See where it moves.</h2>
+        <h2 style={{ fontSize: "clamp(40px,7.5vw,104px)" }}>Working with Odoo? Let&rsquo;s talk.</h2>
         <p className="lead" style={{ margin: "10px auto 0", pointerEvents: "auto" }}><a href={"mailto:" + EMAIL} style={{ fontWeight: 600 }}>{EMAIL}</a></p>
         <div className="btns" style={{ justifyContent: "center", pointerEvents: "auto" }}>
           <Mag className="pri" onClick={copyEmail}>Copy email</Mag>
